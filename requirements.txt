@@ -1,0 +1,14 @@
+numpy
+pandas
+matplotlib
+Pillow
+opencv-python
+scikit-image
+scipy
+scikit-learn
+jupyter
+nbformat
+tensorflow
+streamlit
+joblib
+xgboost
