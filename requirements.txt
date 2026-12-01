@@ -1,14 +1,14 @@
+# Exécution locale (Python 3.10–3.12). Sur Google Colab : rien à installer, tout est déjà présent.
 numpy
 pandas
+pyarrow
 matplotlib
 Pillow
 opencv-python
 scikit-image
 scipy
 scikit-learn
-jupyter
-nbformat
-tensorflow
-streamlit
 joblib
 xgboost
+tensorflow
+streamlit

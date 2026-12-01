@@ -18,16 +18,25 @@ Le dataset fourni contient 4 470 fichiers image répartis dans trois dossiers : 
 ## Autonomie
 Chaque notebook relit le dataset brut et embarque ses propres fonctions nécessaires ; il ne dépend pas d'un module Python `uc` ou `modeles_cacao`. Le notebook 04 recalcule les caractéristiques si le CSV du notebook 03 n'existe pas. Les résultats sont sauvegardés dans `artifacts/`.
 
-## Installation
-Python 3.10 ou 3.11 recommandé. Depuis ce dossier :
+## Exécution sur Google Colab (notebooks 04 → 08)
+1. Ouvrir Colab → *Fichier → Ouvrir un notebook → GitHub* → `vazoumana66/projet2DeepLearning`.
+2. Pour 05, 06 et 07 : *Exécution → Modifier le type d'exécution → GPU T4*.
+3. *Exécution → Tout exécuter*. La première cellule clone le dépôt et monte Google Drive (autoriser l'accès).
+
+Rien à installer : toutes les bibliothèques sont déjà présentes sur Colab (ne pas lancer `pip install -r requirements.txt` sur Colab, cela réinstalle TensorFlow). Les résultats sont écrits dans `MyDrive/projet2DeepLearning_artifacts/` et relus par les notebooks suivants. Lancer les notebooks dans l'ordre : 04, 05, 06, 07, puis 08.
+
+Durées mesurées sur 2 cœurs CPU (équivalent Colab) : 04 ≈ 2 min d'extraction des caractéristiques (première exécution uniquement, ensuite lues depuis `features.parquet`) + ≈ 27 min de validation croisée ; avec le GPU, XGBoost est nettement plus rapide. Mettre `N_FOLDS = 3` dans le 04 divise ce temps par deux environ.
+
+## Installation locale
+Python 3.10 à 3.12. Depuis ce dossier :
 ```bash
 python -m venv .venv
-# Windows : .venv\\Scripts\\activate
+# Windows : .venv\Scripts\activate
 # Linux/macOS :
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
-Puis ouvrir les notebooks avec Jupyter. Les notebooks 05–08 nécessitent TensorFlow. ResNet50/EfficientNet pré-entraînés peuvent nécessiter un accès réseau lors du premier téléchargement des poids ImageNet. XGBoost est optionnel ; si absent, il est explicitement signalé comme non exécuté.
+Puis ouvrir les notebooks avec Jupyter. En local, les résultats vont dans `notebooks/artifacts/`. ResNet50/EfficientNet téléchargent les poids ImageNet à la première exécution. XGBoost est optionnel ; s'il est absent, il est explicitement signalé comme non exécuté.
 
 ## Reproductibilité et précautions
 - Graine aléatoire fixée à 42.
@@ -40,7 +49,7 @@ Puis ouvrir les notebooks avec Jupyter. Les notebooks 05–08 nécessitent Tenso
 - Grad-CAM n'est pas généré automatiquement car la dernière couche convolutionnelle varie selon les architectures ; le notebook fournit l'analyse d'importance des variables et documente cette limite. Pour satisfaire strictement le choix de deux méthodes d'interprétabilité, compléter Grad-CAM sur le modèle CNN retenu ou expliciter SHAP si installé.
 
 ## Application
-Après entraînement et sauvegarde d'un modèle Keras, exécuter le notebook 08 pour générer `app.py`, puis :
+Après entraînement et sauvegarde d'un modèle Keras, exécuter le notebook 08 pour générer `app.py` (sur Colab, il est écrit dans le dossier Drive des artifacts), puis :
 ```bash
 streamlit run app.py
 ```
