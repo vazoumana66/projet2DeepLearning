@@ -1,25 +1,13 @@
 # Classification des fèves de cacao
 
-Classification automatique de fèves de cacao en trois catégories à partir d'images, par descripteurs de couleur et de texture et par apprentissage profond.
+Reconnaissance de trois catégories de fèves à partir de 4 470 images, par descripteurs de couleur et de texture et par apprentissage profond.
 
-## Données
-
-4 470 images réparties en trois catégories : 1 917, 1 675 et 878. Partition stratifiée de 80 % pour l'entraînement et 20 % pour le test.
-
-## Méthode
-
-1. **Prétraitement** : normalisation, espaces de couleur RGB, HSV et LAB.
-2. **Caractéristiques** : statistiques de couleur, histogrammes, GLCM, LBP, Gabor, HOG.
-3. **Modèles classiques** : KNN, SVM, Random Forest et XGBoost, sélectionnés par validation croisée.
-4. **Apprentissage profond** : huit architectures, du CNN au Transformer hybride.
-5. **Ablation** : sept variantes pour mesurer l'apport de chaque composant.
+📓 [Notebooks](notebooks) · 💻 [Application](app.py) · 📄 [Sujet](docs/sujet.pdf)
 
 ## Résultats
 
-F1 macro sur les 894 images de test.
-
 | Modèle | F1 macro |
-|---|---|
+| --- | --- |
 | **SVM, couleur et texture** | **0,982** |
 | ResNet50 | 0,931 |
 | EfficientNetB0 | 0,919 |
@@ -30,36 +18,30 @@ F1 macro sur les 894 images de test.
 | CNN-Transformer neuro-flou | 0,818 |
 | CNN multi-échelle | 0,740 |
 
-Le SVM, retenu par validation croisée, atteint une exactitude de 97,9 % et dépasse toutes les architectures profondes testées.
+Scores sur 894 images de test. Le SVM, choisi par validation croisée, dépasse toutes les architectures profondes. Les fèves n'étant pas identifiées, des images d'une même fève peuvent figurer dans l'entraînement et dans le test.
 
-**Limite** : le jeu de données n'identifie pas les fèves. Des images d'une même fève peuvent figurer dans l'entraînement et dans le test.
+## Démarche
 
-## Notebooks
-
-| Notebook | Contenu |
-|---|---|
-| `01_Exploration` | Distribution, dimensions, contrôle qualité |
-| `02_Prétraitement` | Normalisation, espaces de couleur, augmentation |
-| `03_Extraction` | Descripteurs de couleur et de texture |
-| `04_Machine_Learning` | Modèles classiques et sélection |
-| `05_Deep_Learning` | CNN, ResNet50, EfficientNetB0, CNN-Transformer |
-| `06_Deep_Learning` | Réseaux siamois et neuro-flou |
-| `07_Ablation` | Étude d'ablation |
-| `08_Evaluation` | Synthèse et interprétabilité |
+1. [Exploration](notebooks/01_Exploration.ipynb) et [prétraitement](notebooks/02_Pr%C3%A9traitement.ipynb) des images
+2. [Extraction](notebooks/03_Extraction.ipynb) des descripteurs de couleur et de texture
+3. [Modèles classiques](notebooks/04_Machine_Learning.ipynb) : KNN, SVM, Random Forest, XGBoost
+4. Apprentissage profond : [CNN et Transformer](notebooks/05_Deep_Learning.ipynb), [réseaux siamois et neuro-flou](notebooks/06_Deep_Learning.ipynb)
+5. [Étude d'ablation](notebooks/07_Ablation.ipynb) et [évaluation](notebooks/08_Evaluation.ipynb)
 
 ## Utilisation
 
 ```bash
-git clone https://github.com/vazoumana66/projet2DeepLearning.git
-cd projet2DeepLearning
 pip install -r requirements.txt
 jupyter notebook notebooks/
 ```
 
-Un GPU est conseillé pour les notebooks 05 à 07, exécutables sur Google Colab.
+Un GPU est conseillé pour les notebooks 05 à 07.
 
-## Contexte
+## Outils
 
-Projet de Deep Learning, Master 2 Data Science & IA, Université Félix Houphouët-Boigny.
+Python · scikit-learn · TensorFlow · OpenCV · Streamlit
 
-**Auteur** : KANTE Vazoumana
+## Auteur
+
+KANTE Vazoumana  
+Master 2 Data Science & IA, Université Félix Houphouët-Boigny
