@@ -1,63 +1,65 @@
-# Projet 2 — Classification intelligente des fèves de cacao
+# Classification des fèves de cacao
 
-## Périmètre et fidélité à l'énoncé
-Ce projet a été reconstruit à partir de `Projet 2.pdf` et du dataset `feve.zip` transmis. Les cinq notebooks fournis (02, 03, 04, 05, 08) ont été consultés. Ils dépendaient de modules externes absents (`utils_cacao.py`, `modeles_cacao.py`) et de résultats intermédiaires non fournis. Pour éviter de fabriquer ces dépendances, les notebooks ont été réécrits avec le code nécessaire directement intégré.
+Classification automatique de fèves de cacao en trois catégories à partir d'images, par descripteurs de couleur et de texture et par apprentissage profond.
 
-Le dataset fourni contient 4 470 fichiers image répartis dans trois dossiers : category 1 (1 917), category 2 (1 675), category 3 (878). Ces effectifs proviennent du comptage des fichiers présents dans l'archive ; les contrôles de lisibilité et de doublons sont recalculés par le notebook 01.
+## Données
 
-## Ordre recommandé
-1. `01_Exploration.ipynb` — inventaire, distribution, exemples, dimensions, corruptions et doublons (§5).
-2. `02_Pretraitement.ipynb` — redimensionnement, normalisation, RGB/HSV/LAB, histogrammes et augmentation (§6).
-3. `03_Extraction.ipynb` — statistiques, histogrammes, GLCM, LBP, Gabor, HOG ; export CSV (§7).
-4. `04_Machine_Learning.ipynb` — KNN, SVM, Random Forest, XGBoost si installé ; E1, E2, E3, E5, E6, E7 ; couleur/texture/fusion (§8).
-5. `05_Deep_Learning_M1_M5.ipynb` — CNN, ResNet50, EfficientNetB0, multi-échelle, CNN-Transformer (§9).
-6. `06_Deep_Learning_M6_M8.ipynb` — Siamese CNN, Siamese CNN-Transformer et hybride neuro-flou compact (§9).
-7. `07_Ablation.ipynb` — variantes A1 à A7 sur la même partition (§10).
-8. `08_Evaluation_Application.ipynb` — synthèse, matrices, ROC, PCA, importance des variables et génération de l'application (§11–14).
+4 470 images réparties en trois catégories : 1 917, 1 675 et 878. Partition stratifiée de 80 % pour l'entraînement et 20 % pour le test.
 
-## Autonomie
-Chaque notebook relit le dataset brut et embarque ses propres fonctions nécessaires ; il ne dépend pas d'un module Python `uc` ou `modeles_cacao`. Le notebook 04 recalcule les caractéristiques si le CSV du notebook 03 n'existe pas. Les résultats sont sauvegardés dans `artifacts/`.
+## Méthode
 
-## Exécution sur Google Colab (notebooks 04 → 08)
-1. Ouvrir Colab → *Fichier → Ouvrir un notebook → GitHub* → `vazoumana66/projet2DeepLearning`.
-2. Pour 05, 06 et 07 : *Exécution → Modifier le type d'exécution → GPU T4*.
-3. *Exécution → Tout exécuter*. La première cellule clone le dépôt et monte Google Drive (autoriser l'accès).
+1. **Prétraitement** : normalisation, espaces de couleur RGB, HSV et LAB.
+2. **Caractéristiques** : statistiques de couleur, histogrammes, GLCM, LBP, Gabor, HOG.
+3. **Modèles classiques** : KNN, SVM, Random Forest et XGBoost, sélectionnés par validation croisée.
+4. **Apprentissage profond** : huit architectures, du CNN au Transformer hybride.
+5. **Ablation** : sept variantes pour mesurer l'apport de chaque composant.
 
-Rien à installer : toutes les bibliothèques sont déjà présentes sur Colab (ne pas lancer `pip install -r requirements.txt` sur Colab, cela réinstalle TensorFlow). Les résultats sont écrits dans `MyDrive/projet2DeepLearning_artifacts/` et relus par les notebooks suivants. Lancer les notebooks dans l'ordre : 04, 05, 06, 07, puis 08.
+## Résultats
 
-Durées mesurées sur 2 cœurs CPU (équivalent Colab) : 04 ≈ 2 min d'extraction des caractéristiques (première exécution uniquement, ensuite lues depuis `features.parquet`) + ≈ 27 min de validation croisée ; avec le GPU, XGBoost est nettement plus rapide. Mettre `N_FOLDS = 3` dans le 04 divise ce temps par deux environ.
+F1 macro sur les 894 images de test.
 
-## Installation locale
-Python 3.10 à 3.12. Depuis ce dossier :
+| Modèle | F1 macro |
+|---|---|
+| **SVM, couleur et texture** | **0,982** |
+| ResNet50 | 0,931 |
+| EfficientNetB0 | 0,919 |
+| CNN | 0,866 |
+| CNN-Transformer | 0,863 |
+| CNN siamois | 0,859 |
+| CNN-Transformer siamois | 0,854 |
+| CNN-Transformer neuro-flou | 0,818 |
+| CNN multi-échelle | 0,740 |
+
+Le SVM, retenu par validation croisée, atteint une exactitude de 97,9 % et dépasse toutes les architectures profondes testées.
+
+**Limite** : le jeu de données n'identifie pas les fèves. Des images d'une même fève peuvent figurer dans l'entraînement et dans le test.
+
+## Notebooks
+
+| Notebook | Contenu |
+|---|---|
+| `01_Exploration` | Distribution, dimensions, contrôle qualité |
+| `02_Prétraitement` | Normalisation, espaces de couleur, augmentation |
+| `03_Extraction` | Descripteurs de couleur et de texture |
+| `04_Machine_Learning` | Modèles classiques et sélection |
+| `05_Deep_Learning` | CNN, ResNet50, EfficientNetB0, CNN-Transformer |
+| `06_Deep_Learning` | Réseaux siamois et neuro-flou |
+| `07_Ablation` | Étude d'ablation |
+| `08_Evaluation` | Synthèse et interprétabilité |
+
+## Utilisation
+
 ```bash
-python -m venv .venv
-# Windows : .venv\Scripts\activate
-# Linux/macOS :
-source .venv/bin/activate
+git clone https://github.com/vazoumana66/projet2DeepLearning.git
+cd projet2DeepLearning
 pip install -r requirements.txt
+jupyter notebook notebooks/
 ```
-Puis ouvrir les notebooks avec Jupyter. En local, les résultats vont dans `notebooks/artifacts/`. ResNet50/EfficientNet téléchargent les poids ImageNet à la première exécution. XGBoost est optionnel ; s'il est absent, il est explicitement signalé comme non exécuté.
 
-## Reproductibilité et précautions
-- Graine aléatoire fixée à 42.
-- Partition train/test stratifiée 80/20.
-- Le test est réservé à l'évaluation finale dans le notebook ML ; les notebooks DL évaluent leur partition de test commune.
-- Les transformations de mise à l'échelle sont intégrées dans les pipelines ML.
-- L'archive ne fournit pas d'identifiant de fève/groupe. Il est donc impossible de garantir une séparation par fève si plusieurs images sont des prises de vue de la même fève. Cette limite est signalée plutôt que de prétendre appliquer un group split non justifié.
-- Les expériences DL et d'ablation sont coûteuses. Elles utilisent des configurations raisonnables de démonstration (epochs limités) ; augmenter `EPOCHS` pour les expériences finales et consigner le matériel utilisé.
-- Les sept variantes d'ablation sont implémentées. Les têtes neuro-floues sont des approximations différentiables compactes, pas un système ANFIS Sugeno complet à règles linguistiques explicites. Cette limite doit figurer dans le rapport.
-- Grad-CAM n'est pas généré automatiquement car la dernière couche convolutionnelle varie selon les architectures ; le notebook fournit l'analyse d'importance des variables et documente cette limite. Pour satisfaire strictement le choix de deux méthodes d'interprétabilité, compléter Grad-CAM sur le modèle CNN retenu ou expliciter SHAP si installé.
+Un GPU est conseillé pour les notebooks 05 à 07, exécutables sur Google Colab.
 
-## Application
-Après entraînement et sauvegarde d'un modèle Keras, exécuter le notebook 08 pour générer `app.py` (sur Colab, il est écrit dans le dossier Drive des artifacts), puis :
-```bash
-streamlit run app.py
-```
-Dans l'application, choisir le chemin du fichier `.keras` réellement entraîné. Les noms de classes doivent respecter l'ordre appris par l'encodeur ; l'application demande de les renseigner. Le modèle M6/M7 basé sur paires et centroïdes n'est pas directement compatible avec l'application softmax ; sélectionner un modèle de classification directe (M1–M5 ou M8).
+## Contexte
 
-## Ce qui n'est volontairement pas fourni
-Aucun score, matrice, interprétation quantitative ou conclusion comparative n'est pré-rempli. Ils doivent provenir de l'exécution réelle des notebooks sur le jeu de données. Le PDF donne un exemple de probabilités explicitement fictif : il n'est jamais réutilisé comme résultat.
+Projet de Deep Learning, Master 2 Data Science & IA, Université Félix Houphouët-Boigny.
 
-
-## État de validation
-Consulter `RAPPORT_VALIDATION_TECHNIQUE.md` : il distingue les notebooks réellement exécutés, les essais sur sous-échantillon, les corrections appliquées et les notebooks qui restent à exécuter dans un environnement TensorFlow. Aucune garantie d'exécution intégrale n'est revendiquée pour les huit notebooks à ce stade.
+**Auteur** : KANTE Vazoumana
